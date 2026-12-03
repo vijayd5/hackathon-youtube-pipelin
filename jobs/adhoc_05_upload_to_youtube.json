@@ -1,0 +1,13 @@
+{
+  "name": "Hackathon 05 Upload to Youtube",
+  "job_id": "799946463854043",
+  "tasks": [
+    {
+      "task_key": "run_notebook",
+      "notebook_task": {
+        "notebook_path": "/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/05_Upload_to_Youtube",
+        "base_parameters": { "Video_id": "Bad Girl (2025) HDRip Single Part (640x360)", "email_id": "vijaykumar.oracle@gmail.com" }
+      }
+    }
+  ]
+}

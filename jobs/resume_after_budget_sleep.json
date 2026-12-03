@@ -1,0 +1,17 @@
+{
+  "name": "Hackathon resume after budget sleep",
+  "job_id": "79156065613041",
+  "schedule": {
+    "quartz_cron_expression": "0 30 20 * * ?",
+    "timezone_id": "Asia/Kolkata",
+    "pause_status": "PAUSED"
+  },
+  "tasks": [
+    {
+      "task_key": "resume_if_needed",
+      "notebook_task": {
+        "notebook_path": "/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/resume_pipeline"
+      }
+    }
+  ]
+}

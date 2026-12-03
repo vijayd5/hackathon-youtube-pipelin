@@ -1,0 +1,17 @@
+{
+  "name": "Monitor Rocky run - log.md",
+  "job_id": "403899320099636",
+  "schedule": {
+    "quartz_cron_expression": "0 */10 * * * ?",
+    "timezone_id": "Asia/Kolkata",
+    "pause_status": "PAUSED"
+  },
+  "tasks": [
+    {
+      "task_key": "log_run_status",
+      "notebook_task": {
+        "notebook_path": "/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/monitor_run_log"
+      }
+    }
+  ]
+}

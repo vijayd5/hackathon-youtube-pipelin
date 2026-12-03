@@ -1,0 +1,65 @@
+{
+  "name": "Hackathon Pipeline 01-05 Upload to Youtube",
+  "job_id": "359307775106102",
+  "email_notifications": {
+    "on_success": ["vijaykumar.oracle@gmail.com"],
+    "on_failure": ["vijaykumar.oracle@gmail.com"]
+  },
+  "queue": { "enabled": true },
+  "tasks": [
+    {
+      "task_key": "video_to_audio",
+      "notebook_task": {
+        "notebook_path": "/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/01_ Video_to_Audio",
+        "base_parameters": { "Video_id": "Bad Girl (2025) HDRip Single Part (640x360)" }
+      }
+    },
+    {
+      "task_key": "audio_to_transcript",
+      "depends_on": [{ "task_key": "video_to_audio" }],
+      "notebook_task": {
+        "notebook_path": "/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/02_Audio_to_Transcript",
+        "base_parameters": { "Video_id": "Bad Girl (2025) HDRip Single Part (640x360)", "whisper_model": "small" }
+      }
+    },
+    {
+      "task_key": "monitor_task2",
+      "depends_on": [{ "task_key": "video_to_audio" }],
+      "notebook_task": {
+        "notebook_path": "/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/monitor_task2_live"
+      }
+    },
+    {
+      "task_key": "check_budget",
+      "depends_on": [{ "task_key": "audio_to_transcript" }],
+      "notebook_task": {
+        "notebook_path": "/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/budget_gate",
+        "base_parameters": { "Daily_DBU_limit": "300" }
+      }
+    },
+    {
+      "task_key": "generate_title_desc",
+      "depends_on": [{ "task_key": "audio_to_transcript" }, { "task_key": "check_budget" }],
+      "notebook_task": {
+        "notebook_path": "/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/03_Generate _Title_Desc(",
+        "base_parameters": { "Video_id": "Bad Girl (2025) HDRip Single Part (640x360)" }
+      }
+    },
+    {
+      "task_key": "generate_thumbnail",
+      "depends_on": [{ "task_key": "generate_title_desc" }],
+      "notebook_task": {
+        "notebook_path": "/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/04_Generate_Thumbnail",
+        "base_parameters": { "Video_id": "Bad Girl (2025) HDRip Single Part (640x360)" }
+      }
+    },
+    {
+      "task_key": "upload_to_youtube",
+      "depends_on": [{ "task_key": "generate_thumbnail" }],
+      "notebook_task": {
+        "notebook_path": "/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/05_Upload_to_Youtube",
+        "base_parameters": { "Video_id": "Bad Girl (2025) HDRip Single Part (640x360)", "email_id": "vijaykumar.oracle@gmail.com" }
+      }
+    }
+  ]
+}

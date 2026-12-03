@@ -1,0 +1,13 @@
+{
+  "name": "Hackathon 04 Generate Thumbnail",
+  "job_id": "697557461230034",
+  "tasks": [
+    {
+      "task_key": "run_notebook",
+      "notebook_task": {
+        "notebook_path": "/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/04_Generate_Thumbnail",
+        "base_parameters": { "Video_id": "7682547-hd_1920_1080_24fps" }
+      }
+    }
+  ]
+}

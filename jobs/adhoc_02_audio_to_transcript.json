@@ -1,0 +1,13 @@
+{
+  "name": "Hackathon 02 Audio to Transcript",
+  "job_id": "409099119232283",
+  "tasks": [
+    {
+      "task_key": "run_notebook",
+      "notebook_task": {
+        "notebook_path": "/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/02_Audio_to_Transcript",
+        "base_parameters": { "Video_id": "7682547-hd_1920_1080_24fps" }
+      }
+    }
+  ]
+}
