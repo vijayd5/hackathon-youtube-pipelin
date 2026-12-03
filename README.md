@@ -5,7 +5,7 @@ End-to-end Databricks pipeline: video → audio → Whisper transcript → AI ti
 ## Structure
 
 - `sql/` — catalog/schema/volume setup, table DDL, seed data
-- `notebooks/` — all 10 pipeline notebooks (Databricks source format)
+- `notebooks/` — 12 notebooks: pipeline 00-05 + support (budget/monitor/resume) + `06_Youtube_API_Ingest` (metadata + comments via YouTube API) + `07_Sentiment_Analysis` (comment sentiment → `videos_comments_sentiments`)
 - `jobs/` — Databricks job definitions (JSON)
 - `docs/` — run metrics and notes
 
