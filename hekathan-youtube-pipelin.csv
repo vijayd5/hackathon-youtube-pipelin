@@ -1,0 +1,48 @@
+object_type,layer,name,identifier,notes
+CATALOG,,hackathon,hackathon,Hackathon YouTube automation project (notebook-driven pipeline - no SDP pipeline)
+SCHEMA,youtube,youtube,hackathon.youtube,Main schema: pipeline output tables
+SCHEMA,input_data,input_data,hackathon.input_data,Aux schema: OAuth token volume only (no tables)
+VOLUME,youtube,files,/Volumes/hackathon/youtube/files,Managed volume: per-video working folders
+VOLUME,input_data,input_volume,/Volumes/hackathon/input_data/input_volume,Holds YouTube OAuth token JSON (token4_all_access.json) for ingest notebook
+NOTEBOOK,dispatch,00_Dispatch_Videos,/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/00_Dispatch_Videos,One-by-one dispatcher (dry_run widget; launches pipeline job per un-uploaded video folder)
+NOTEBOOK,step1,01_ Video_to_Audio,/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/01_ Video_to_Audio,MP4 to WAV via ffmpeg (fails if MP4 has no audio stream)
+NOTEBOOK,step2,02_Audio_to_Transcript,/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/02_Audio_to_Transcript,Whisper transcription (whisper_model param default small; ~86 min / $2.62 for 105-min video)
+NOTEBOOK,step3,03_Generate _Title_Desc(,/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/03_Generate _Title_Desc(,AI title/description/tags from transcript chunks
+NOTEBOOK,step4,04_Generate_Thumbnail,/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/04_Generate_Thumbnail,AI thumbnail generation + compression (_thumbnail.png / _thumbnail_compressed.png)
+NOTEBOOK,step5,05_Upload_to_Youtube,/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/05_Upload_to_Youtube,YouTube API upload; writes uploaded.flag + transcript chunks to videos_uploaded; skip-if-uploaded
+NOTEBOOK,support,budget_gate,/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/budget_gate,KNOWN BUG: filters usage_unit='DBUs' but system.billing.usage stores 'DBU' - gate never trips
+NOTEBOOK,support,monitor_task2_live,/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/monitor_task2_live,Live monitoring of transcription task
+NOTEBOOK,support,monitor_run_log,/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/monitor_run_log,Run status logger (used by Monitor Rocky run job)
+NOTEBOOK,support,resume_pipeline,/Users/vijaykumar.oracle@gmail.com/Hackathon/Upload_Videos_To_Youtube/src/resume_pipeline,Resume dispatcher after budget sleep
+NOTEBOOK,ingest,06_Youtube_API_Ingest,/Workspace/Users/vijaykumar.oracle@gmail.com/Hackathon/hackathon-youtube-pipelin/notebooks/06_Youtube_API_Ingest.py,YouTube API v3: video metadata + comments (46 video IDs; batches of 50; 200 comments/video cap)
+NOTEBOOK,analysis,07_Sentiment_Analysis,/Workspace/Users/vijaykumar.oracle@gmail.com/Hackathon/hackathon-youtube-pipelin/notebooks/07_Sentiment_Analysis.py,Comment sentiment classification to videos_comments_sentiments
+TABLE,youtube,videos_uploaded,hackathon.youtube.videos_uploaded,68 rows - transcript chunks per uploaded video (written by notebook 05)
+TABLE,youtube,videos_data,hackathon.youtube.videos_data,47 rows - channel video statistics from YouTube API
+TABLE,youtube,videos_comments,hackathon.youtube.videos_comments,897 rows - comments + replies per video
+TABLE,youtube,videos_comments_sentiments,hackathon.youtube.videos_comments_sentiments,897 rows - sentiment per comment (positive/neutral/negative)
+JOB,,Hackathon Pipeline 01-05 Upload to Youtube,359307775106102,7-task DAG: video_to_audio -> audio_to_transcript -> (check_budget | monitor_task2) -> generate_title_desc -> generate_thumbnail -> upload_to_youtube; serverless; email notifications; queueing
+JOB,,Hackathon Video Dispatcher 00 - One by One,225316116088875,Single task dispatch_videos; manual trigger
+JOB,,Hackathon resume after budget sleep,79156065613041,Daily 20:30 IST schedule - currently PAUSED
+JOB,,Monitor Rocky run - log.md,4038993200996,Every 10 min schedule - currently PAUSED
+JOB,,Hackathon 02 Audio to Transcript,409099119232283,Ad-hoc single notebook run (Video_id param)
+JOB,,Hackathon 03 Generate Title Desc,257456583471473,Ad-hoc single notebook run (Video_id param)
+JOB,,Hackathon 04 Generate Thumbnail,697557461230034,Ad-hoc single notebook run (Video_id param)
+JOB,,Hackathon 05 Upload to Youtube,799946463854043,Ad-hoc single notebook run (Video_id + email_id params)
+RAW_FILE,youtube,Rocky (2021) HDRip Single Part (640x360)/,/Volumes/hackathon/youtube/files/Rocky (2021) HDRip Single Part (640x360),Complete: mp4/wav/transcript/metadata/thumbnails/uploaded.flag - UPLOADED (YouTube ID QnYsUcjO2Fg)
+RAW_FILE,youtube,Bad Girl (2025) HDRip Single Part (640x360)/,/Volumes/hackathon/youtube/files/Bad Girl (2025) HDRip Single Part (640x360),Complete: mp4/wav/transcript/metadata/thumbnails/uploaded.flag - UPLOADED (YouTube ID LM_KDPUY47E)
+RAW_FILE,youtube,Thalaivar Thambi Thalaimaiyil (2026) HQ DVDScr Single Part (640x360)/,/Volumes/hackathon/youtube/files/Thalaivar Thambi Thalaimaiyil (2026) HQ DVDScr Single Part (640x360),Complete: mp4/wav/transcript/metadata/thumbnails/uploaded.flag - UPLOADED
+LIBRARY,,google-api-python-client,PyPI,YouTube Data API v3 client (videos/commentThreads list + MediaFileUpload) - notebooks 05/06
+LIBRARY,,google-auth + google-auth-oauthlib + google-auth-httplib2,PyPI,YouTube OAuth credentials loading (Credentials.from_authorized_user_file)
+LIBRARY,,openai-whisper,PyPI,Whisper transcription (whisper_model param; default small) - notebook 02
+LIBRARY,,torch,PyPI,Whisper ML backend for transcription
+LIBRARY,,moviepy,PyPI,MP4 to WAV audio extraction - notebook 01
+LIBRARY,,imageio[ffmpeg] / imageio-ffmpeg,PyPI,ffmpeg binary provisioning (subprocess calls) - notebook 01
+LIBRARY,,openai,PyPI,OpenAI client: title/description/tags generation (03) and thumbnail generation (04)
+LIBRARY,,Pillow (PIL),PyPI,Thumbnail processing and compression - notebook 04
+LIBRARY,,python-dotenv,PyPI,.env loading (load_dotenv) for API keys - notebooks 03/04
+LIBRARY,,pandas,PyPI,API response DataFrames - notebooks 05/06
+SECRET,,gmail_app_password,~/.env (workspace home),Gmail app password (16-char passkey) for pipeline success/failure emails - VALUE INTENTIONALLY EXCLUDED (repo is public; rotate via Gmail app passwords if leaked)
+SECRET,,OPENAI_API_KEY,~/.env (workspace home),OpenAI API key for title/desc + thumbnail generation (paid tier) - VALUE INTENTIONALLY EXCLUDED
+SECRET,,YouTube OAuth token (token4_all_access.json),/Volumes/hackathon/input_data/input_volume/token/,Google OAuth user token for YouTube Data API v3 (generated via Google OAuth flow; used by 05_Upload_to_Youtube + 06 ingest) - VALUE INTENTIONALLY EXCLUDED
+SECRET,,token2.json,/Volumes/hackathon/input_data/input_volume/token/,Older YouTube OAuth token (superseded by token4_all_access.json; line commented out in 06) - VALUE INTENTIONALLY EXCLUDED
+YOUTUBE_VIDEO,databelli-channel,KxuqfIXwWQY,https://youtu.be/KxuqfIXwWQY?si=-tV2cMBFnaKRro77,Databell channel video (not yet in hackathon.youtube.videos_data - run notebook 06 with this ID to ingest stats)
